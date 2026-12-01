@@ -153,8 +153,22 @@ private val ROW_EDGE_FADE = 40.dp
 // The hero text and greeting are inset to clear the floating rail; the rows start much further left.
 private val HERO_INSET = 76.dp
 private val ROWS_INSET = 16.dp
-/** Width reserved on the left for the vertical app list in the List layout (rail + list + a gap). */
-private val APP_LIST_WIDTH = 300.dp
+
+/**
+ * Width of the List-layout app column for the current app display. Icons and Text need far less room than Icons+Text,
+ * so they're narrower and the media rows reclaim the space (see APP_LIST_INSET).
+ */
+private fun appListWidth(appDisplay: String): androidx.compose.ui.unit.Dp = when (appDisplay) {
+    "icons" -> 128.dp
+    "text" -> 180.dp
+    else -> 228.dp
+}
+
+/**
+ * Space reserved on the left for the app list before the media rows begin: the list's start padding (24dp), the list
+ * itself, and a 48dp gap. Narrower app columns (Icons/Text) therefore let the rows start further left.
+ */
+private fun appListInset(appDisplay: String): androidx.compose.ui.unit.Dp = appListWidth(appDisplay) + 72.dp
 
 /** Max width of the bottom app dock — sized to show 9 tiles on a 1080p screen (14 + 9×88 + 8×8 + 14 dp); beyond
  *  that the tile row scrolls horizontally. */
@@ -304,7 +318,7 @@ fun HomeScreen(
         // Content fills the width; the rail is an overlay, so the rows reach almost to the left edge while the
         // hero text and greeting are inset enough to clear it.
         // Reserve the dock's band at the bottom so the rows end above it instead of rendering under it (as in Samsung).
-        Column(Modifier.fillMaxSize().padding(start = if (hasAppList) APP_LIST_WIDTH else 0.dp, end = 40.dp, top = if (heroLess) 54.dp else 20.dp, bottom = if (hasBottomDock) 86.dp else 0.dp)) {
+        Column(Modifier.fillMaxSize().padding(start = if (hasAppList) appListInset(state.appDisplay) else 0.dp, end = 40.dp, top = if (heroLess) 54.dp else 20.dp, bottom = if (hasBottomDock) 86.dp else 0.dp)) {
             // Watch keeps the greeting + clock bar and the hero inline. Dock and List relocate the clock to the
             // top-left and the rail to the top-right (overlays below) and drop the hero so the rows fill the space.
             if (!heroLess) {
@@ -1638,7 +1652,7 @@ private fun AppList(
     // Swallows the long-press's own key-up so releasing it doesn't immediately finalize the move.
     var justEntered by remember { mutableStateOf(false) }
     if (movingPackage != null && list.none { it.packageName == movingPackage }) movingPackage = null
-    Box(Modifier.width(228.dp).fillMaxHeight()) {
+    Box(Modifier.width(appListWidth(appDisplay)).fillMaxHeight()) {
       LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
