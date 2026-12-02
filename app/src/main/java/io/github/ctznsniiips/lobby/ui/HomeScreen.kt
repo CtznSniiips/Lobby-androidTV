@@ -243,6 +243,8 @@ fun HomeScreen(
     // Watch layout: when focus sits on the left rail, the hero text dims (as in the Samsung version) so attention
     // follows the rail. The backdrop stays at full strength — only the overlaid text/logo fades.
     var railFocused by remember { mutableStateOf(false) }
+    // When the "Dim behind app bar" setting is on, focus landing on the bottom dock dims the rest of the screen.
+    var dockFocused by remember { mutableStateOf(false) }
     val heroItem = browsed ?: featured.getOrNull(featuredIndex.coerceIn(0, (featured.size - 1).coerceAtLeast(0)))
 
     val searchFocus = remember { FocusRequester() }
@@ -492,6 +494,16 @@ fun HomeScreen(
             ) { AppList(state.apps, onApp, dockFocus, appDisplay = state.appDisplay, onMove = onMoveApp) }
         }
 
+        // "Dim behind app bar": a full-screen scrim drawn just under the dock when focus is in the dock, so the bar
+        // stands out. It sits above everything else here but below the dock Box (which is composed after it), and is
+        // non-focusable so it never intercepts input.
+        if (hasBottomDock && state.appBarDim) {
+            val dimAlpha by animateFloatAsState(if (dockFocused) 0.6f else 0f, label = "appBarDim")
+            if (dimAlpha > 0.001f) {
+                Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = dimAlpha) })
+            }
+        }
+
         // The app dock stays pinned along the bottom, centred, over the rows (Dock and Watch).
         if (hasBottomDock) {
             Box(
@@ -500,7 +512,10 @@ fun HomeScreen(
                     // A little extra bottom room so the focus glow's lower edge stays on-screen — the drawn glow is
                     // visually gone by ~12dp, so this is about as low as the dock goes without clipping it.
                     .padding(bottom = 12.dp)
-                    .onFocusChanged { if (it.hasFocus) browsed = null },
+                    .onFocusChanged {
+                        dockFocused = it.hasFocus
+                        if (it.hasFocus) browsed = null
+                    },
             ) { AppDock(state.apps, onApp, dockFocus, glass = state.bgMode == "photo", wallpaperUri = wallpaper.fullUri, material = state.material, rootSize = rootSize, appDisplay = state.appDisplay, glowEnabled = state.appBarGlow, glowLevel = state.appBarGlowLevel, onMove = onMoveApp) }
         }
 

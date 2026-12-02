@@ -366,6 +366,24 @@ private fun CategoryDetail(
                         }
                     }
                 }
+                item { SectionHeader("Dim behind app bar") }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(true to "On", false to "Off").forEach { (on, name) ->
+                            Button(onClick = { actions.setAppBarDim(on) }) {
+                                Text(name)
+                                if (on == homeState.appBarDim) Text("  •", color = LobbyColors.accent)
+                            }
+                        }
+                    }
+                }
+                item {
+                    Text(
+                        "Dims the rest of the screen when focus is on the app bar, so it stands out.",
+                        fontSize = 14.sp,
+                        color = LobbyColors.mute,
+                    )
+                }
                 item { SectionHeader("Material") }
                 if (materialApplies(bgMode)) {
                     item {
