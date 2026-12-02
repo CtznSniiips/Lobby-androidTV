@@ -1456,8 +1456,14 @@ private fun AppDock(
             // is off, and its peak follows the chosen intensity. Bounded so it stays on-screen.
             .drawBehind {
                 if (glowEnabled && glowAlpha > 0.01f) {
-                    // Dark halo on a light background (a white one would merge with the near-white bar); white otherwise.
-                    drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel), if (light) Color.Black else Color.White)
+                    if (light) {
+                        // On a light background a wide even halo reads as a blocky nested box (white blends into the
+                        // near-white bar; even dark, the bounded extent looks like a frame). Hug the bar with a tight,
+                        // soft dark feather instead — a contact shadow that fades out before it becomes a frame.
+                        drawDockGlow(6.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel), Color.Black)
+                    } else {
+                        drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel))
+                    }
                 }
             }
             .clip(shape)

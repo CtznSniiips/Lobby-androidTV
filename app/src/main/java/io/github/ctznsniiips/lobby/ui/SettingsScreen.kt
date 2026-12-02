@@ -1014,7 +1014,10 @@ private fun SettingsPreview(
                     // Preview of the app-bar focus glow, at the chosen intensity (scaled down for the mini dock). Shown
                     // as if focused so the setting is visible here; hidden when the glow is off.
                     .drawBehind {
-                        if (homeState.appBarGlow) drawDockGlow(7.dp.toPx(), 6.dp.toPx(), glowPeakAlpha(homeState.appBarGlowLevel), if (light) Color.Black else Color.White)
+                        if (homeState.appBarGlow) {
+                            if (light) drawDockGlow(3.dp.toPx(), 6.dp.toPx(), glowPeakAlpha(homeState.appBarGlowLevel), Color.Black)
+                            else drawDockGlow(7.dp.toPx(), 6.dp.toPx(), glowPeakAlpha(homeState.appBarGlowLevel))
+                        }
                     }
                     .clip(dockShape)
                     .background(barFill)
