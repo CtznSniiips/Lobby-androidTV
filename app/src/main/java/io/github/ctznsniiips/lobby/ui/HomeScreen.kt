@@ -1341,18 +1341,19 @@ private fun BoxScope.LightSelector(shape: Shape) {
 }
 
 /**
- * The app-bar focus glow: a white halo feathered evenly outward from a rounded-rect panel (concentric rounded-rect
- * strokes with a quadratic alpha falloff), bounded to `spreadPx`. Shared by the real dock and the settings preview so
- * they match. `peak` is the white alpha at the panel edge.
+ * The app-bar focus glow: a halo feathered evenly outward from a rounded-rect panel (concentric rounded-rect strokes
+ * with a quadratic alpha falloff), bounded to `spreadPx`. Shared by the real dock and the settings preview so they
+ * match. `peak` is the alpha at the panel edge. `color` is white on dark backgrounds, but must be a dark tone on a
+ * light background — a white halo there merges with the near-white bar into one lighter block with a stepped edge.
  */
-internal fun DrawScope.drawDockGlow(spreadPx: Float, cornerPx: Float, peak: Float) {
+internal fun DrawScope.drawDockGlow(spreadPx: Float, cornerPx: Float, peak: Float, color: Color = Color.White) {
     val steps = 16
     val stepPx = spreadPx / steps
     for (i in 1..steps) {
         val out = stepPx * i
         val t = i.toFloat() / steps
         drawRoundRect(
-            color = Color.White.copy(alpha = peak * (1f - t) * (1f - t)),
+            color = color.copy(alpha = peak * (1f - t) * (1f - t)),
             topLeft = Offset(-out, -out),
             size = Size(size.width + 2f * out, size.height + 2f * out),
             cornerRadius = CornerRadius(cornerPx + out),
@@ -1455,7 +1456,8 @@ private fun AppDock(
             // is off, and its peak follows the chosen intensity. Bounded so it stays on-screen.
             .drawBehind {
                 if (glowEnabled && glowAlpha > 0.01f) {
-                    drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel))
+                    // Dark halo on a light background (a white one would merge with the near-white bar); white otherwise.
+                    drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel), if (light) Color.Black else Color.White)
                 }
             }
             .clip(shape)

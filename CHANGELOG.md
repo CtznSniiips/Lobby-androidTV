@@ -16,6 +16,9 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 ### Added
 - New Settings → Focus option "Dim behind app bar" (off by default): when on, the rest of the screen dims while focus is on the app bar, so the bar stands out.
 
+### Fixed
+- The app bar's focus glow is now a dark halo on a Light background instead of white, so it no longer merges with the near-white bar into a blocky lighter block.
+
 ## [v0.19.0] - 12/01/2026
 
 ### Changed
