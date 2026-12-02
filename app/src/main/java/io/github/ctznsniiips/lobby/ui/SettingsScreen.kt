@@ -1030,7 +1030,10 @@ private fun SettingsPreview(
                     val focused = i == slots / 2
                     val tilePlate = when {
                         focused && photo -> Modifier.background(Brush.verticalGradient(0f to Color(0x4DFFFFFF), 0.58f to Color(0x29FFFFFF), 1f to Color(0x38FFFFFF))).border(1.dp, Brush.verticalGradient(0f to Color(0x57FFFFFF), 0.2f to Color.Transparent), tileShape)
-                        focused && light -> Modifier.background(Color(0x401D1A16)).border(1.dp, Color(0x26000000), tileShape)
+                        focused && light -> Modifier
+                            .background(Color(0x401D1A16))
+                            .background(Brush.verticalGradient(0f to Color(0x3DFFFFFF), 0.5f to Color.Transparent))
+                            .border(1.dp, Brush.verticalGradient(0f to Color(0x73FFFFFF), 0.25f to Color.Transparent, 1f to Color(0x261D1A16)), tileShape)
                         focused -> Modifier.background(Color(0x14F6F1E7)).border(1.dp, Brush.verticalGradient(0f to Color(0x1AFFFAF0), 0.25f to Color.Transparent), tileShape)
                         photo -> Modifier.background(Color(0x2EFFFFFF))
                         else -> Modifier

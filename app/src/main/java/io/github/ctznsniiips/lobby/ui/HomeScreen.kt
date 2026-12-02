@@ -1340,15 +1340,19 @@ private fun BoxScope.SubtleSelector(shape: Shape) {
     )
 }
 
-/** The focus selector for a Light background: a clearly readable dark plate with a crisp edge, so the focused tile
- *  stands out against the light (near-white) app bar and rows. */
+/** The focus selector for a Light background: a dark glass plate lit from above — a soft white sheen over the top
+ *  half and a crisp top-edge highlight fading to a darker lower edge — so it reads as a raised 3D surface (like the
+ *  Glass selector in dark mode) rather than a flat fill, and stands out against the light app bar and rows. */
 @Composable
 private fun BoxScope.LightSelector(shape: Shape) {
     Box(
         Modifier.matchParentSize()
             .clip(shape)
+            // Dark glass body, then a white sheen fading down over the top half (the lit face).
             .background(Color(0x401D1A16))
-            .border(1.dp, Color(0x26000000), shape),
+            .background(Brush.verticalGradient(0f to Color(0x3DFFFFFF), 0.5f to Color.Transparent))
+            // Crisp light highlight on the top edge; a soft dark edge at the bottom for depth.
+            .border(1.dp, Brush.verticalGradient(0f to Color(0x73FFFFFF), 0.25f to Color.Transparent, 1f to Color(0x261D1A16)), shape),
     )
 }
 
