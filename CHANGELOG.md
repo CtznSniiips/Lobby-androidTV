@@ -5,6 +5,23 @@ All notable changes to Lobby for Android TV are recorded here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.20.0] - 12/02/2026
+
+### Changed
+- In the Watch layout, the hero's text block dims while focus is on the left rail (matching the Samsung version), so attention follows the rail. The logo and backdrop stay at full strength.
+- On the hero's play button, Left now always moves focus to the left rail, and Right cycles forward through the featured titles (wrapping), so Right alone walks the whole carousel.
+
+- The Focus → Material setting (Soft / Frost / Clear tint) now applies on every background, not just Photo — on Dark and Light backgrounds it tunes the app bar's plate tone (each variant kept clearly distinct from the background), and the live preview reflects it. The Material options are always shown in Settings.
+
+### Added
+- New Settings → Focus option "Dim behind app bar" (off by default): when on, the rest of the screen fades back while focus is on the app bar, so the bar stands out — darkening on dark backgrounds and lightening on light backgrounds.
+
+- The all-apps grid now uses the same focus selector as the rest of the UI (the 3D glass/light plate that follows the Focus style and background) instead of a flat blue fill.
+
+### Fixed
+- On a Light background the app bar no longer shows a blocky nested rectangle: the bar fill is now opaque per Material (a translucent bar let its own drop shadow show through near the edges, reading as a darker inner frame), and the resting drop shadow is a hairline.
+- Focus is now clearly visible on a Light background: the focused-tile selector (app bar, rows, and the utility rail icons) is a raised 3D glass plate — a dark body with a top-lit sheen and highlight edge, like the Glass selector in dark mode (the plain Glass selector's white sheen washed out on the near-white chrome) — and the app-bar focus glow is drawn dark so it reads as a soft shadow-lift instead of being invisible. Dark/Photo backgrounds are unchanged.
+
 ## [v0.19.0] - 12/01/2026
 
 ### Changed
@@ -164,6 +181,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 - Fixed signing key via a GitHub Actions secret, so new builds install over older ones without uninstalling.
 
 [Unreleased]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.12.0...HEAD
+[v0.20.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.19.0...v0.20.0
 [v0.19.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.18.0...v0.19.0
 [v0.18.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.17.0...v0.18.0
 [v0.17.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.16.0...v0.17.0

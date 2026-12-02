@@ -126,7 +126,13 @@ class SessionStore(context: Context) {
         prefs.edit().putString(KEY_APP_BAR_GLOW_LEVEL, id).apply()
     }
 
-    /** The glass Material (only meaningful over a photo background): "soft", "frost" or "tint". */
+    fun appBarDim(): Boolean = prefs.getBoolean(KEY_APP_BAR_DIM, false)
+
+    fun setAppBarDim(value: Boolean) {
+        prefs.edit().putBoolean(KEY_APP_BAR_DIM, value).apply()
+    }
+
+    /** The glass Material (tunes the app bar's glass look on any background): "soft", "frost" or "tint". */
     fun material(): String = prefs.getString(KEY_MATERIAL, "soft") ?: "soft"
 
     fun setMaterial(id: String) {
@@ -187,6 +193,7 @@ class SessionStore(context: Context) {
         const val KEY_FOCUS_STYLE = "focusStyle"
         const val KEY_APP_BAR_GLOW = "appBarGlow"
         const val KEY_APP_BAR_GLOW_LEVEL = "appBarGlowLevel"
+        const val KEY_APP_BAR_DIM = "appBarDim"
         const val KEY_MATERIAL = "material"
         const val KEY_HOME_LAYOUT = "homeLayout"
         const val KEY_APP_DISPLAY = "appDisplay"

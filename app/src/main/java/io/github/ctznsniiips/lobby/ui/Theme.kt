@@ -100,9 +100,6 @@ val LayoutChoices = listOf("list" to "List", "dock" to "Dock", "watch" to "Watch
 /** How apps are shown on Home, with display names. */
 val AppDisplayChoices = listOf("icons" to "Icons", "both" to "Icons and text", "text" to "Text")
 
-/** Whether the glass Material affects anything: only over a Photo background. */
-fun materialApplies(bgMode: String): Boolean = bgMode == "photo"
-
 /** A background/text colour set. The theme swaps this for the chosen Background mode (dark, light, photo). */
 data class LobbyPalette(
     val background: Color,

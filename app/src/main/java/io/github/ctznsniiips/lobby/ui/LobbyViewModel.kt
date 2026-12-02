@@ -107,6 +107,7 @@ data class LobbyState(
     /** App-bar (dock) focus glow: whether it's shown, and its intensity ("low"/"medium"/"high"). */
     val appBarGlow: Boolean = true,
     val appBarGlowLevel: String = "medium",
+    val appBarDim: Boolean = false,
     /** Home layout ("list", "dock", "watch") and how apps are shown ("icons", "both", "text"). */
     val homeLayout: String = "watch",
     val appDisplay: String = "both",
@@ -182,7 +183,7 @@ class LobbyViewModel(app: Application) : AndroidViewModel(app) {
     /** The last code auto-pair attempted, so a failed attempt doesn't retry the same code on every screen update. */
     private var adbLastTriedCode: String? = null
 
-    private val _state = MutableStateFlow(LobbyState(lastAddress = store.lastOrigin().orEmpty(), screenSaverMinutes = store.screenSaverMinutes(), homePromptDismissed = store.homePromptDismissed(), hiddenApps = store.hiddenApps(), hiddenInputs = store.hiddenInputs(), homeFont = store.homeFont(), bgMode = store.bgMode(), wallpaper = store.wallpaper(), focusStyle = store.focusStyle(), material = store.material(), appBarGlow = store.appBarGlow(), appBarGlowLevel = store.appBarGlowLevel(), homeLayout = store.homeLayout(), appDisplay = store.appDisplay(), combineContinueNextUp = store.combineContinueNextUp(), quietOnIdleMinutes = store.quietOnIdleMinutes(), checkForUpdates = store.checkForUpdates(), showUpdateNotice = store.showUpdateNotice(), updateDismissedVersion = store.dismissedUpdateVersion(), currentVersion = device.appVersionName()))
+    private val _state = MutableStateFlow(LobbyState(lastAddress = store.lastOrigin().orEmpty(), screenSaverMinutes = store.screenSaverMinutes(), homePromptDismissed = store.homePromptDismissed(), hiddenApps = store.hiddenApps(), hiddenInputs = store.hiddenInputs(), homeFont = store.homeFont(), bgMode = store.bgMode(), wallpaper = store.wallpaper(), focusStyle = store.focusStyle(), material = store.material(), appBarGlow = store.appBarGlow(), appBarGlowLevel = store.appBarGlowLevel(), appBarDim = store.appBarDim(), homeLayout = store.homeLayout(), appDisplay = store.appDisplay(), combineContinueNextUp = store.combineContinueNextUp(), quietOnIdleMinutes = store.quietOnIdleMinutes(), checkForUpdates = store.checkForUpdates(), showUpdateNotice = store.showUpdateNotice(), updateDismissedVersion = store.dismissedUpdateVersion(), currentVersion = device.appVersionName()))
     val state: StateFlow<LobbyState> = _state.asStateFlow()
 
     // Bumped on every remote key press; the idle watcher restarts its countdown when it changes.
@@ -370,6 +371,11 @@ class LobbyViewModel(app: Application) : AndroidViewModel(app) {
     fun setAppBarGlowLevel(id: String) {
         store.setAppBarGlowLevel(id)
         _state.update { it.copy(appBarGlowLevel = id) }
+    }
+
+    fun setAppBarDim(value: Boolean) {
+        store.setAppBarDim(value)
+        _state.update { it.copy(appBarDim = value) }
     }
 
     fun setMaterial(id: String) {

@@ -240,6 +240,11 @@ fun HomeScreen(
     }
     var featuredIndex by remember { mutableIntStateOf(0) }
     var browsed by remember { mutableStateOf<HomeItem?>(null) }
+    // Watch layout: when focus sits on the left rail, the hero text dims (as in the Samsung version) so attention
+    // follows the rail. The backdrop stays at full strength — only the overlaid text/logo fades.
+    var railFocused by remember { mutableStateOf(false) }
+    // When the "Dim behind app bar" setting is on, focus landing on the bottom dock dims the rest of the screen.
+    var dockFocused by remember { mutableStateOf(false) }
     val heroItem = browsed ?: featured.getOrNull(featuredIndex.coerceIn(0, (featured.size - 1).coerceAtLeast(0)))
 
     val searchFocus = remember { FocusRequester() }
@@ -341,13 +346,15 @@ fun HomeScreen(
                         count = featured.size,
                         index = featuredIndex,
                         onItem = onItem,
+                        dim = railFocused,
                         searchFocus = searchFocus,
                         heroFocus = heroFocus,
                         onCycle = { delta ->
-                            if (featured.size <= 1) false
-                            else if (delta < 0 && featuredIndex == 0) false // let focus fall left to the rail
+                            // Left always falls through to the rail; Right cycles forward through every featured
+                            // title, wrapping around (so Right alone walks the whole carousel).
+                            if (delta < 0 || featured.size <= 1) false
                             else {
-                                featuredIndex = (featuredIndex + delta + featured.size) % featured.size
+                                featuredIndex = (featuredIndex + 1) % featured.size
                                 true
                             }
                         },
@@ -472,7 +479,7 @@ fun HomeScreen(
                 searchFocus = searchFocus,
                 settingsFocus = settingsFocus,
                 settingsDown = if (hasApps) dockFocus else null,
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier.align(Alignment.TopStart).onFocusChanged { railFocused = it.hasFocus },
             )
         }
 
@@ -487,6 +494,18 @@ fun HomeScreen(
             ) { AppList(state.apps, onApp, dockFocus, appDisplay = state.appDisplay, onMove = onMoveApp) }
         }
 
+        // "Dim behind app bar": a full-screen scrim drawn just under the dock when focus is in the dock, so the bar
+        // stands out. It sits above everything else here but below the dock Box (which is composed after it), and is
+        // non-focusable so it never intercepts input. On a light background it lightens (white) rather than darkens,
+        // so the effect reads with the palette instead of muddying a light screen.
+        if (hasBottomDock && state.appBarDim) {
+            val dimAlpha by animateFloatAsState(if (dockFocused) 0.6f else 0f, label = "appBarDim")
+            if (dimAlpha > 0.001f) {
+                val scrimColor = if (LobbyColors.palette.light) Color.White else Color.Black
+                Box(Modifier.fillMaxSize().drawBehind { drawRect(scrimColor, alpha = dimAlpha) })
+            }
+        }
+
         // The app dock stays pinned along the bottom, centred, over the rows (Dock and Watch).
         if (hasBottomDock) {
             Box(
@@ -495,7 +514,10 @@ fun HomeScreen(
                     // A little extra bottom room so the focus glow's lower edge stays on-screen — the drawn glow is
                     // visually gone by ~12dp, so this is about as low as the dock goes without clipping it.
                     .padding(bottom = 12.dp)
-                    .onFocusChanged { if (it.hasFocus) browsed = null },
+                    .onFocusChanged {
+                        dockFocused = it.hasFocus
+                        if (it.hasFocus) browsed = null
+                    },
             ) { AppDock(state.apps, onApp, dockFocus, glass = state.bgMode == "photo", wallpaperUri = wallpaper.fullUri, material = state.material, rootSize = rootSize, appDisplay = state.appDisplay, glowEnabled = state.appBarGlow, glowLevel = state.appBarGlowLevel, onMove = onMoveApp) }
         }
 
@@ -539,11 +561,15 @@ private fun Hero(
     count: Int,
     index: Int,
     onItem: (HomeItem) -> Unit,
+    dim: Boolean = false,
     searchFocus: FocusRequester,
     heroFocus: FocusRequester,
     onCycle: (delta: Int) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
+    // Fade the hero's text block when the rail takes focus — just the left info column. The logo/title treatment
+    // and the backdrop (drawn separately) stay at full strength.
+    val heroAlpha by animateFloatAsState(if (dim) 0.4f else 1f, label = "heroDim")
     Box(modifier) {
         if (item != null) {
             // Right side: the show's logo (title treatment), bottom-right over the backdrop, as the Samsung app
@@ -576,7 +602,10 @@ private fun Hero(
             }
 
             // Left side (Samsung .w-info, ~52% width so it clears the logo): tagline heading, overview, button + meta.
-            Column(Modifier.align(Alignment.TopStart).fillMaxWidth(0.52f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(
+                Modifier.align(Alignment.TopStart).fillMaxWidth(0.52f).graphicsLayer { alpha = heroAlpha },
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
                 val heading = item.tagline?.takeIf { it.isNotBlank() } ?: item.title
                 Text(
                     heading,
@@ -655,7 +684,7 @@ private fun HeroButton(
         modifier = Modifier
             .focusRequester(heroFocus)
             .focusProperties { up = searchFocus }
-            // Left/right cycle the featured titles; at the first one, Left falls through to the rail.
+            // Right cycles the featured titles (wrapping); Left always falls through to the rail.
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown) when (e.key) {
                     Key.DirectionRight -> onCycle(1)
@@ -789,23 +818,31 @@ private fun weatherIconRes(code: Int, day: Boolean): Int = when {
 private fun RailButton(icon: RailIcon, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, showLabel: Boolean = true) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val tint = if (focused) LobbyColors.focusContent else LobbyColors.soft
+    // On a light background the focused plate (LightSelector) is a mid-tone, so keep the icon dark (ink) for contrast;
+    // elsewhere the Type fill is solid, so focusContent (which flips to the background colour) is right.
+    val tint = if (focused) { if (LobbyColors.palette.light) LobbyColors.ink else LobbyColors.focusContent } else LobbyColors.soft
     Box {
         val glassFocus = LobbyColors.focusStyle == "glass"
+        val light = LobbyColors.palette.light
+        // On a light background draw the dark LightSelector for both focus styles (the Glass white sheen is invisible
+        // on light); otherwise Glass draws the custom plate and Type uses the solid fill.
+        val drawSelector = glassFocus || light
         Surface(
             onClick = onClick,
             interactionSource = interaction,
             shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.CircleShape),
             colors = ClickableSurfaceDefaults.colors(
                 containerColor = Color.Transparent,
-                // In Glass mode the plate is the custom 3D selector below; in Type mode it's the solid fill.
-                focusedContainerColor = if (glassFocus) Color.Transparent else LobbyColors.focusFill,
+                focusedContainerColor = if (drawSelector) Color.Transparent else LobbyColors.focusFill,
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
             modifier = modifier.size(34.dp).semantics { contentDescription = label },
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (focused && glassFocus) GlassSelector(androidx.compose.foundation.shape.CircleShape)
+                if (focused && drawSelector) {
+                    if (light) LightSelector(androidx.compose.foundation.shape.CircleShape)
+                    else GlassSelector(androidx.compose.foundation.shape.CircleShape)
+                }
                 Canvas(Modifier.size(15.dp)) { drawRailIcon(icon, tint) }
             }
         }
@@ -1279,7 +1316,7 @@ private class DownscaleBlur(private val factor: Int = 20) : Transformation {
  * box) and the gradient no longer brightens again at the bottom. Shared by the dock apps and, in Glass mode, the rail.
  */
 @Composable
-private fun BoxScope.GlassSelector(shape: Shape) {
+internal fun BoxScope.GlassSelector(shape: Shape) {
     Box(
         Modifier.matchParentSize()
             .clip(shape)
@@ -1295,7 +1332,7 @@ private fun BoxScope.GlassSelector(shape: Shape) {
  * reads as a plain solid fill, clearly different from the Glass selector's lit sheen.
  */
 @Composable
-private fun BoxScope.SubtleSelector(shape: Shape) {
+internal fun BoxScope.SubtleSelector(shape: Shape) {
     Box(
         Modifier.matchParentSize()
             .clip(shape)
@@ -1303,29 +1340,36 @@ private fun BoxScope.SubtleSelector(shape: Shape) {
     )
 }
 
-/** The focus selector for a Light background: a faint dark plate (Samsung --plate for bg-light), with no edge. */
+/** The focus selector for a Light background: a dark glass plate lit from above — a soft white sheen over the top
+ *  half and a crisp top-edge highlight fading to a darker lower edge — so it reads as a raised 3D surface (like the
+ *  Glass selector in dark mode) rather than a flat fill, and stands out against the light app bar and rows. */
 @Composable
-private fun BoxScope.LightSelector(shape: Shape) {
+internal fun BoxScope.LightSelector(shape: Shape) {
     Box(
         Modifier.matchParentSize()
             .clip(shape)
-            .background(Color(0x1E1D1A16)),
+            // Dark glass body, then a white sheen fading down over the top half (the lit face).
+            .background(Color(0x401D1A16))
+            .background(Brush.verticalGradient(0f to Color(0x3DFFFFFF), 0.5f to Color.Transparent))
+            // Crisp light highlight on the top edge; a soft dark edge at the bottom for depth.
+            .border(1.dp, Brush.verticalGradient(0f to Color(0x73FFFFFF), 0.25f to Color.Transparent, 1f to Color(0x261D1A16)), shape),
     )
 }
 
 /**
- * The app-bar focus glow: a white halo feathered evenly outward from a rounded-rect panel (concentric rounded-rect
- * strokes with a quadratic alpha falloff), bounded to `spreadPx`. Shared by the real dock and the settings preview so
- * they match. `peak` is the white alpha at the panel edge.
+ * The app-bar focus glow: a halo feathered evenly outward from a rounded-rect panel (concentric rounded-rect strokes
+ * with a quadratic alpha falloff), bounded to `spreadPx`. Shared by the real dock and the settings preview so they
+ * match. `peak` is the alpha at the panel edge. `color` is white on dark backgrounds, but must be a dark tone on a
+ * light background — a white halo there merges with the near-white bar into one lighter block with a stepped edge.
  */
-internal fun DrawScope.drawDockGlow(spreadPx: Float, cornerPx: Float, peak: Float) {
+internal fun DrawScope.drawDockGlow(spreadPx: Float, cornerPx: Float, peak: Float, color: Color = Color.White) {
     val steps = 16
     val stepPx = spreadPx / steps
     for (i in 1..steps) {
         val out = stepPx * i
         val t = i.toFloat() / steps
         drawRoundRect(
-            color = Color.White.copy(alpha = peak * (1f - t) * (1f - t)),
+            color = color.copy(alpha = peak * (1f - t) * (1f - t)),
             topLeft = Offset(-out, -out),
             size = Size(size.width + 2f * out, size.height + 2f * out),
             cornerRadius = CornerRadius(cornerPx + out),
@@ -1376,11 +1420,23 @@ private fun AppDock(
     val blurredBmp = if (glass) rememberBlurredWallpaper(wallpaperUri) else null
     var panelPos by remember { mutableStateOf(Offset.Zero) }
     // Samsung tokens: a near-weightless bar whose only edge is a soft top hairline (no prominent outer border or
-    // shadow). The fill follows the tone — dark bluish glass, a light translucent white on a Light background.
+    // shadow). Over a Photo the glass (above) provides the fill; on a flat Dark/Light background the plate's tone
+    // follows the Material so the setting still reads — every variant stays clearly distinct from the background.
     val barFill = when {
         glass -> Color.Transparent
-        light -> Color(0xB3FFFFFF)
-        else -> Color(0xCC1E2128)
+        // Opaque on a light background: a translucent bar lets its own drop shadow show through near the edges, which
+        // reads as a darker frame (a nested rectangle) inside the near-cream fill. Opaque tones keep each Material
+        // distinct and clearly set the bar off from the background.
+        light -> when (material) {
+            "frost" -> Color(0xFFF8F9FB)
+            "tint" -> Color(0xFFE2E6EC)
+            else -> Color(0xFFECEEF0)
+        }
+        else -> when (material) {
+            "frost" -> Color(0xDB2E3340)
+            "tint" -> Color(0xCC1B2531)
+            else -> Color(0xD3222731)
+        }
     }
     val topLine = if (light) Color(0x1F1C1A17) else Color(0x3DFFFFFF)
     val faintRim = if (light) Color(0x0A1C1A17) else Color(0x0AFFFFFF)
@@ -1414,12 +1470,15 @@ private fun AppDock(
             // tile row scrolls horizontally, bringing an off-screen focused tile into view automatically.
             .widthIn(max = DOCK_MAX_WIDTH)
             .onFocusChanged { dockFocused = it.hasFocus }
-            .shadow(if (glass) 16.dp else 6.dp, shape, clip = false)
-            // Focus glow: a hand-drawn white halo (see drawDockGlow), fading in when focus enters. Off when the setting
-            // is off, and its peak follows the chosen intensity. Bounded so it stays on-screen.
+            // Keep the resting drop shadow slight on a light background (a 6dp black shadow there reads as a grey ring
+            // around the bar). Dark/photo keep the deeper shadow.
+            .shadow(if (glass) 16.dp else if (light) 1.dp else 6.dp, shape, clip = false)
+            // Focus glow: a hand-drawn halo (see drawDockGlow), fading in when focus enters. On a light background it's
+            // drawn dark (a white halo is invisible on the near-white bar) so it reads as a soft shadow-lift; now that
+            // the bar is opaque it no longer bleeds a frame inside the bar. Off when the setting is off.
             .drawBehind {
                 if (glowEnabled && glowAlpha > 0.01f) {
-                    drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel))
+                    drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel), if (light) Color.Black else Color.White)
                 }
             }
             .clip(shape)
@@ -1557,10 +1616,11 @@ private fun AppDock(
                 ) {
                     if (tileFocused && !moving) {
                         // Follow the Focus style setting (Settings → Focus → Type), same as the rail: Glass uses the
-                        // frosted plate; Type uses a solid plate that adapts to a light or dark background.
+                        // frosted plate; Type uses a solid plate. On a light background both use the dark LightSelector
+                        // — the Glass selector's white sheen is invisible on the near-white bar.
                         when {
-                            LobbyColors.focusStyle == "glass" -> GlassSelector(tileShape)
                             light -> LightSelector(tileShape)
+                            LobbyColors.focusStyle == "glass" -> GlassSelector(tileShape)
                             else -> SubtleSelector(tileShape)
                         }
                     }
@@ -1701,8 +1761,8 @@ private fun AppList(
                 ) {
                     if (tileFocused && !moving) {
                         when {
-                            glass -> GlassSelector(rowShape)
                             light -> LightSelector(rowShape)
+                            glass -> GlassSelector(rowShape)
                             else -> SubtleSelector(rowShape)
                         }
                     }

@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
             setFocusStyle = viewModel::setFocusStyle,
             setAppBarGlow = viewModel::setAppBarGlow,
             setAppBarGlowLevel = viewModel::setAppBarGlowLevel,
+            setAppBarDim = viewModel::setAppBarDim,
             setMaterial = viewModel::setMaterial,
             setHomeLayout = viewModel::setHomeLayout,
             setAppDisplay = viewModel::setAppDisplay,

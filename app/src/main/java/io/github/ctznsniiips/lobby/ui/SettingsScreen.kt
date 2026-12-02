@@ -186,7 +186,7 @@ private fun CategoryList(
                 }
                 SettingsCategory.Focus -> {
                     val style = FocusChoices.firstOrNull { it.first == focusStyle }?.second ?: "Type"
-                    if (materialApplies(bgMode)) "$style · ${MaterialChoices.firstOrNull { it.first == material }?.second ?: "Soft"}" else style
+                    "$style · ${MaterialChoices.firstOrNull { it.first == material }?.second ?: "Soft"}"
                 }
                 SettingsCategory.Typography -> FontChoices.firstOrNull { it.first == homeFont }?.second ?: "Manrope"
                 SettingsCategory.Saver -> "Screen saver and when it starts"
@@ -258,7 +258,7 @@ private fun CategoryDetail(
                 val hint = when (category) {
                     SettingsCategory.Apps -> "Which apps appear in the dock at the bottom of Home, and in what order."
                     SettingsCategory.Inputs -> "Which TV inputs appear on Home."
-                    SettingsCategory.Focus -> "How the highlight looks when you move around Home. Material tunes the glass over a photo background."
+                    SettingsCategory.Focus -> "How the highlight looks when you move around Home. Material tunes the glass look of the app bar and chrome."
                     SettingsCategory.Layout -> "How Home is arranged, and how your apps are labelled. Watch leads with the hero; Dock drops it for an open top; List runs your apps down the left."
                     else -> null
                 }
@@ -366,25 +366,33 @@ private fun CategoryDetail(
                         }
                     }
                 }
-                item { SectionHeader("Material") }
-                if (materialApplies(bgMode)) {
-                    item {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            MaterialChoices.forEach { (id, name) ->
-                                Button(onClick = { actions.setMaterial(id) }) {
-                                    Text(name)
-                                    if (id == material) Text("  •", color = LobbyColors.accent)
-                                }
+                item { SectionHeader("Dim behind app bar") }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(true to "On", false to "Off").forEach { (on, name) ->
+                            Button(onClick = { actions.setAppBarDim(on) }) {
+                                Text(name)
+                                if (on == homeState.appBarDim) Text("  •", color = LobbyColors.accent)
                             }
                         }
                     }
-                } else {
-                    item {
-                        Text(
-                            "Material only applies over a Photo background. Choose Photo under Background to use it.",
-                            fontSize = 14.sp,
-                            color = LobbyColors.mute,
-                        )
+                }
+                item {
+                    Text(
+                        "Fades the rest of the screen back when focus is on the app bar, so it stands out (darkens on dark backgrounds, lightens on light).",
+                        fontSize = 14.sp,
+                        color = LobbyColors.mute,
+                    )
+                }
+                item { SectionHeader("Material") }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MaterialChoices.forEach { (id, name) ->
+                            Button(onClick = { actions.setMaterial(id) }) {
+                                Text(name)
+                                if (id == material) Text("  •", color = LobbyColors.accent)
+                            }
+                        }
                     }
                 }
             }
@@ -985,8 +993,16 @@ private fun SettingsPreview(
             }
             val barFill = when {
                 photo -> dockVeil
-                light -> Color(0xB3FFFFFF)
-                else -> Color(0xCC1E2128)
+                light -> when (LobbyColors.material) {
+                    "frost" -> Color(0xFFF8F9FB)
+                    "tint" -> Color(0xFFE2E6EC)
+                    else -> Color(0xFFECEEF0)
+                }
+                else -> when (LobbyColors.material) {
+                    "frost" -> Color(0xDB2E3340)
+                    "tint" -> Color(0xCC1B2531)
+                    else -> Color(0xD3222731)
+                }
             }
             val topLine = if (light) Color(0x1F1C1A17) else Color(0x33FFFFFF)
             val tileW = 30.dp
@@ -998,7 +1014,8 @@ private fun SettingsPreview(
                     // Preview of the app-bar focus glow, at the chosen intensity (scaled down for the mini dock). Shown
                     // as if focused so the setting is visible here; hidden when the glow is off.
                     .drawBehind {
-                        if (homeState.appBarGlow) drawDockGlow(7.dp.toPx(), 6.dp.toPx(), glowPeakAlpha(homeState.appBarGlowLevel))
+                        // Skip the halo on a light background (it reads as a blocky frame there), matching the real dock.
+                        if (homeState.appBarGlow) drawDockGlow(7.dp.toPx(), 6.dp.toPx(), glowPeakAlpha(homeState.appBarGlowLevel), if (light) Color.Black else Color.White)
                     }
                     .clip(dockShape)
                     .background(barFill)
@@ -1013,7 +1030,10 @@ private fun SettingsPreview(
                     val focused = i == slots / 2
                     val tilePlate = when {
                         focused && photo -> Modifier.background(Brush.verticalGradient(0f to Color(0x4DFFFFFF), 0.58f to Color(0x29FFFFFF), 1f to Color(0x38FFFFFF))).border(1.dp, Brush.verticalGradient(0f to Color(0x57FFFFFF), 0.2f to Color.Transparent), tileShape)
-                        focused && light -> Modifier.background(Color(0x121D1A16))
+                        focused && light -> Modifier
+                            .background(Color(0x401D1A16))
+                            .background(Brush.verticalGradient(0f to Color(0x3DFFFFFF), 0.5f to Color.Transparent))
+                            .border(1.dp, Brush.verticalGradient(0f to Color(0x73FFFFFF), 0.25f to Color.Transparent, 1f to Color(0x261D1A16)), tileShape)
                         focused -> Modifier.background(Color(0x14F6F1E7)).border(1.dp, Brush.verticalGradient(0f to Color(0x1AFFFAF0), 0.25f to Color.Transparent), tileShape)
                         photo -> Modifier.background(Color(0x2EFFFFFF))
                         else -> Modifier
