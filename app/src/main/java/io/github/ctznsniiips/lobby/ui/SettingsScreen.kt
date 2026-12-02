@@ -994,9 +994,9 @@ private fun SettingsPreview(
             val barFill = when {
                 photo -> dockVeil
                 light -> when (LobbyColors.material) {
-                    "frost" -> Color(0xE6FFFFFF)
-                    "tint" -> Color(0xA6E6ECF4)
-                    else -> Color(0xCCFFFFFF)
+                    "frost" -> Color(0xFFF8F9FB)
+                    "tint" -> Color(0xFFE2E6EC)
+                    else -> Color(0xFFECEEF0)
                 }
                 else -> when (LobbyColors.material) {
                     "frost" -> Color(0xDB2E3340)

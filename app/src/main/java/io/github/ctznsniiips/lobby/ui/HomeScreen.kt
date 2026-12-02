@@ -1408,10 +1408,13 @@ private fun AppDock(
     // follows the Material so the setting still reads — every variant stays clearly distinct from the background.
     val barFill = when {
         glass -> Color.Transparent
+        // Opaque on a light background: a translucent bar lets its own drop shadow show through near the edges, which
+        // reads as a darker frame (a nested rectangle) inside the near-cream fill. Opaque tones keep each Material
+        // distinct and clearly set the bar off from the background.
         light -> when (material) {
-            "frost" -> Color(0xE6FFFFFF)
-            "tint" -> Color(0xA6E6ECF4)
-            else -> Color(0xCCFFFFFF)
+            "frost" -> Color(0xFFF8F9FB)
+            "tint" -> Color(0xFFE2E6EC)
+            else -> Color(0xFFECEEF0)
         }
         else -> when (material) {
             "frost" -> Color(0xDB2E3340)
