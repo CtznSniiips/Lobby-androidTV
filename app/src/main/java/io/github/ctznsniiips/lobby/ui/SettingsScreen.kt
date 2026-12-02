@@ -186,7 +186,7 @@ private fun CategoryList(
                 }
                 SettingsCategory.Focus -> {
                     val style = FocusChoices.firstOrNull { it.first == focusStyle }?.second ?: "Type"
-                    if (materialApplies(bgMode)) "$style · ${MaterialChoices.firstOrNull { it.first == material }?.second ?: "Soft"}" else style
+                    "$style · ${MaterialChoices.firstOrNull { it.first == material }?.second ?: "Soft"}"
                 }
                 SettingsCategory.Typography -> FontChoices.firstOrNull { it.first == homeFont }?.second ?: "Manrope"
                 SettingsCategory.Saver -> "Screen saver and when it starts"
@@ -258,7 +258,7 @@ private fun CategoryDetail(
                 val hint = when (category) {
                     SettingsCategory.Apps -> "Which apps appear in the dock at the bottom of Home, and in what order."
                     SettingsCategory.Inputs -> "Which TV inputs appear on Home."
-                    SettingsCategory.Focus -> "How the highlight looks when you move around Home. Material tunes the glass over a photo background."
+                    SettingsCategory.Focus -> "How the highlight looks when you move around Home. Material tunes the glass look of the app bar and chrome."
                     SettingsCategory.Layout -> "How Home is arranged, and how your apps are labelled. Watch leads with the hero; Dock drops it for an open top; List runs your apps down the left."
                     else -> null
                 }
@@ -385,24 +385,14 @@ private fun CategoryDetail(
                     )
                 }
                 item { SectionHeader("Material") }
-                if (materialApplies(bgMode)) {
-                    item {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            MaterialChoices.forEach { (id, name) ->
-                                Button(onClick = { actions.setMaterial(id) }) {
-                                    Text(name)
-                                    if (id == material) Text("  •", color = LobbyColors.accent)
-                                }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        MaterialChoices.forEach { (id, name) ->
+                            Button(onClick = { actions.setMaterial(id) }) {
+                                Text(name)
+                                if (id == material) Text("  •", color = LobbyColors.accent)
                             }
                         }
-                    }
-                } else {
-                    item {
-                        Text(
-                            "Material only applies over a Photo background. Choose Photo under Background to use it.",
-                            fontSize = 14.sp,
-                            color = LobbyColors.mute,
-                        )
                     }
                 }
             }

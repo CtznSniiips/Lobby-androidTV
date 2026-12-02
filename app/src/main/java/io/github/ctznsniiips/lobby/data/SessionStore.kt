@@ -132,7 +132,7 @@ class SessionStore(context: Context) {
         prefs.edit().putBoolean(KEY_APP_BAR_DIM, value).apply()
     }
 
-    /** The glass Material (only meaningful over a photo background): "soft", "frost" or "tint". */
+    /** The glass Material (tunes the app bar's glass look on any background): "soft", "frost" or "tint". */
     fun material(): String = prefs.getString(KEY_MATERIAL, "soft") ?: "soft"
 
     fun setMaterial(id: String) {
