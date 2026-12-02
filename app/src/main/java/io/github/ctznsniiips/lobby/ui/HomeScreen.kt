@@ -348,10 +348,11 @@ fun HomeScreen(
                         searchFocus = searchFocus,
                         heroFocus = heroFocus,
                         onCycle = { delta ->
-                            if (featured.size <= 1) false
-                            else if (delta < 0 && featuredIndex == 0) false // let focus fall left to the rail
+                            // Left always falls through to the rail; Right cycles forward through every featured
+                            // title, wrapping around (so Right alone walks the whole carousel).
+                            if (delta < 0 || featured.size <= 1) false
                             else {
-                                featuredIndex = (featuredIndex + delta + featured.size) % featured.size
+                                featuredIndex = (featuredIndex + 1) % featured.size
                                 true
                             }
                         },
@@ -549,9 +550,10 @@ private fun Hero(
     onCycle: (delta: Int) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
-    // Fade the overlaid text/logo when the rail takes focus (the backdrop behind is drawn separately and stays put).
+    // Fade the hero's text block when the rail takes focus — just the left info column. The logo/title treatment
+    // and the backdrop (drawn separately) stay at full strength.
     val heroAlpha by animateFloatAsState(if (dim) 0.4f else 1f, label = "heroDim")
-    Box(modifier.graphicsLayer { alpha = heroAlpha }) {
+    Box(modifier) {
         if (item != null) {
             // Right side: the show's logo (title treatment), bottom-right over the backdrop, as the Samsung app
             // places it; its title text when there is no logo. Sized and positioned so it never meets the text.
@@ -583,7 +585,10 @@ private fun Hero(
             }
 
             // Left side (Samsung .w-info, ~52% width so it clears the logo): tagline heading, overview, button + meta.
-            Column(Modifier.align(Alignment.TopStart).fillMaxWidth(0.52f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(
+                Modifier.align(Alignment.TopStart).fillMaxWidth(0.52f).graphicsLayer { alpha = heroAlpha },
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
                 val heading = item.tagline?.takeIf { it.isNotBlank() } ?: item.title
                 Text(
                     heading,
@@ -662,7 +667,7 @@ private fun HeroButton(
         modifier = Modifier
             .focusRequester(heroFocus)
             .focusProperties { up = searchFocus }
-            // Left/right cycle the featured titles; at the first one, Left falls through to the rail.
+            // Right cycles the featured titles (wrapping); Left always falls through to the rail.
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown) when (e.key) {
                     Key.DirectionRight -> onCycle(1)

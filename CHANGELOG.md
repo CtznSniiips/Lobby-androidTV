@@ -8,7 +8,8 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 ## [v0.20.0] - 12/02/2026
 
 ### Changed
-- In the Watch layout, the hero text and logo dim while focus is on the left rail (matching the Samsung version), so attention follows the rail. The backdrop stays at full strength.
+- In the Watch layout, the hero's text block dims while focus is on the left rail (matching the Samsung version), so attention follows the rail. The logo and backdrop stay at full strength.
+- On the hero's play button, Left now always moves focus to the left rail, and Right cycles forward through the featured titles (wrapping), so Right alone walks the whole carousel.
 
 ## [v0.19.0] - 12/01/2026
 
