@@ -379,7 +379,7 @@ private fun CategoryDetail(
                 }
                 item {
                     Text(
-                        "Dims the rest of the screen when focus is on the app bar, so it stands out.",
+                        "Fades the rest of the screen back when focus is on the app bar, so it stands out (darkens on dark backgrounds, lightens on light).",
                         fontSize = 14.sp,
                         color = LobbyColors.mute,
                     )

@@ -496,11 +496,13 @@ fun HomeScreen(
 
         // "Dim behind app bar": a full-screen scrim drawn just under the dock when focus is in the dock, so the bar
         // stands out. It sits above everything else here but below the dock Box (which is composed after it), and is
-        // non-focusable so it never intercepts input.
+        // non-focusable so it never intercepts input. On a light background it lightens (white) rather than darkens,
+        // so the effect reads with the palette instead of muddying a light screen.
         if (hasBottomDock && state.appBarDim) {
             val dimAlpha by animateFloatAsState(if (dockFocused) 0.6f else 0f, label = "appBarDim")
             if (dimAlpha > 0.001f) {
-                Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black, alpha = dimAlpha) })
+                val scrimColor = if (LobbyColors.palette.light) Color.White else Color.Black
+                Box(Modifier.fillMaxSize().drawBehind { drawRect(scrimColor, alpha = dimAlpha) })
             }
         }
 
@@ -816,23 +818,31 @@ private fun weatherIconRes(code: Int, day: Boolean): Int = when {
 private fun RailButton(icon: RailIcon, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, showLabel: Boolean = true) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val tint = if (focused) LobbyColors.focusContent else LobbyColors.soft
+    // On a light background the focused plate (LightSelector) is a mid-tone, so keep the icon dark (ink) for contrast;
+    // elsewhere the Type fill is solid, so focusContent (which flips to the background colour) is right.
+    val tint = if (focused) { if (LobbyColors.palette.light) LobbyColors.ink else LobbyColors.focusContent } else LobbyColors.soft
     Box {
         val glassFocus = LobbyColors.focusStyle == "glass"
+        val light = LobbyColors.palette.light
+        // On a light background draw the dark LightSelector for both focus styles (the Glass white sheen is invisible
+        // on light); otherwise Glass draws the custom plate and Type uses the solid fill.
+        val drawSelector = glassFocus || light
         Surface(
             onClick = onClick,
             interactionSource = interaction,
             shape = ClickableSurfaceDefaults.shape(androidx.compose.foundation.shape.CircleShape),
             colors = ClickableSurfaceDefaults.colors(
                 containerColor = Color.Transparent,
-                // In Glass mode the plate is the custom 3D selector below; in Type mode it's the solid fill.
-                focusedContainerColor = if (glassFocus) Color.Transparent else LobbyColors.focusFill,
+                focusedContainerColor = if (drawSelector) Color.Transparent else LobbyColors.focusFill,
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
             modifier = modifier.size(34.dp).semantics { contentDescription = label },
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (focused && glassFocus) GlassSelector(androidx.compose.foundation.shape.CircleShape)
+                if (focused && drawSelector) {
+                    if (light) LightSelector(androidx.compose.foundation.shape.CircleShape)
+                    else GlassSelector(androidx.compose.foundation.shape.CircleShape)
+                }
                 Canvas(Modifier.size(15.dp)) { drawRailIcon(icon, tint) }
             }
         }
