@@ -1451,19 +1451,15 @@ private fun AppDock(
             // tile row scrolls horizontally, bringing an off-screen focused tile into view automatically.
             .widthIn(max = DOCK_MAX_WIDTH)
             .onFocusChanged { dockFocused = it.hasFocus }
-            .shadow(if (glass) 16.dp else 6.dp, shape, clip = false)
-            // Focus glow: a hand-drawn white halo (see drawDockGlow), fading in when focus enters. Off when the setting
-            // is off, and its peak follows the chosen intensity. Bounded so it stays on-screen.
+            // Keep the drop shadow slight on a light background: a 6dp black elevation shadow there reads as a grey
+            // halo-ring (a nested box) around the bar. Dark/photo keep the deeper shadow.
+            .shadow(if (glass) 16.dp else if (light) 1.dp else 6.dp, shape, clip = false)
+            // Focus glow: a hand-drawn white halo (see drawDockGlow), fading in when focus enters. Dark/photo only — on
+            // a light background any bounded halo reads as a blocky frame around the near-white bar, so it's skipped
+            // there and focus is carried by the tile scale and selector plate instead. Off when the setting is off.
             .drawBehind {
-                if (glowEnabled && glowAlpha > 0.01f) {
-                    if (light) {
-                        // On a light background a wide even halo reads as a blocky nested box (white blends into the
-                        // near-white bar; even dark, the bounded extent looks like a frame). Hug the bar with a tight,
-                        // soft dark feather instead — a contact shadow that fades out before it becomes a frame.
-                        drawDockGlow(6.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel), Color.Black)
-                    } else {
-                        drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel))
-                    }
+                if (glowEnabled && !light && glowAlpha > 0.01f) {
+                    drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel))
                 }
             }
             .clip(shape)
