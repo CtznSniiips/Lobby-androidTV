@@ -5,6 +5,11 @@ All notable changes to Lobby for Android TV are recorded here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.20.0] - 12/02/2026
+
+### Changed
+- In the Watch layout, the hero text and logo dim while focus is on the left rail (matching the Samsung version), so attention follows the rail. The backdrop stays at full strength.
+
 ## [v0.19.0] - 12/01/2026
 
 ### Changed
@@ -164,6 +169,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 - Fixed signing key via a GitHub Actions secret, so new builds install over older ones without uninstalling.
 
 [Unreleased]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.12.0...HEAD
+[v0.20.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.19.0...v0.20.0
 [v0.19.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.18.0...v0.19.0
 [v0.18.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.17.0...v0.18.0
 [v0.17.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.16.0...v0.17.0

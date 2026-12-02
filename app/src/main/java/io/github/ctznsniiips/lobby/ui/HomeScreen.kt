@@ -240,6 +240,9 @@ fun HomeScreen(
     }
     var featuredIndex by remember { mutableIntStateOf(0) }
     var browsed by remember { mutableStateOf<HomeItem?>(null) }
+    // Watch layout: when focus sits on the left rail, the hero text dims (as in the Samsung version) so attention
+    // follows the rail. The backdrop stays at full strength — only the overlaid text/logo fades.
+    var railFocused by remember { mutableStateOf(false) }
     val heroItem = browsed ?: featured.getOrNull(featuredIndex.coerceIn(0, (featured.size - 1).coerceAtLeast(0)))
 
     val searchFocus = remember { FocusRequester() }
@@ -341,6 +344,7 @@ fun HomeScreen(
                         count = featured.size,
                         index = featuredIndex,
                         onItem = onItem,
+                        dim = railFocused,
                         searchFocus = searchFocus,
                         heroFocus = heroFocus,
                         onCycle = { delta ->
@@ -472,7 +476,7 @@ fun HomeScreen(
                 searchFocus = searchFocus,
                 settingsFocus = settingsFocus,
                 settingsDown = if (hasApps) dockFocus else null,
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier.align(Alignment.TopStart).onFocusChanged { railFocused = it.hasFocus },
             )
         }
 
@@ -539,12 +543,15 @@ private fun Hero(
     count: Int,
     index: Int,
     onItem: (HomeItem) -> Unit,
+    dim: Boolean = false,
     searchFocus: FocusRequester,
     heroFocus: FocusRequester,
     onCycle: (delta: Int) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier) {
+    // Fade the overlaid text/logo when the rail takes focus (the backdrop behind is drawn separately and stays put).
+    val heroAlpha by animateFloatAsState(if (dim) 0.4f else 1f, label = "heroDim")
+    Box(modifier.graphicsLayer { alpha = heroAlpha }) {
         if (item != null) {
             // Right side: the show's logo (title treatment), bottom-right over the backdrop, as the Samsung app
             // places it; its title text when there is no logo. Sized and positioned so it never meets the text.
