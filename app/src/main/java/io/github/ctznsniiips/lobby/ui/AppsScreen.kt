@@ -28,6 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -94,35 +96,47 @@ private fun AppGridTile(app: DockApp, onClick: () -> Unit, modifier: Modifier = 
     val focused by interaction.collectIsFocusedAsState()
     val bitmap = remember(app.packageName) { app.icon?.toBitmap(108, 108)?.asImageBitmap() }
     val shape = RoundedCornerShape(14.dp)
+    val light = LobbyColors.palette.light
     Surface(
         onClick = onClick,
         interactionSource = interaction,
         shape = ClickableSurfaceDefaults.shape(shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color(0x14FFFFFF),
-            focusedContainerColor = LobbyColors.accent,
+            // The focused plate is the shared 3D selector drawn below (same as the dock/rows/rail), not a flat fill.
+            focusedContainerColor = Color.Transparent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
         modifier = modifier,
     ) {
-        Column(
-            Modifier.fillMaxWidth().padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (bitmap != null) {
-                Image(bitmap = bitmap, contentDescription = app.label, modifier = Modifier.size(72.dp))
-            } else {
-                Box(Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x22FFFFFF)))
+        Box {
+            if (focused) {
+                when {
+                    light -> LightSelector(shape)
+                    LobbyColors.focusStyle == "glass" -> GlassSelector(shape)
+                    else -> SubtleSelector(shape)
+                }
             }
-            Text(
-                app.label,
-                fontSize = 14.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                color = if (focused) LobbyColors.focusContent else LobbyColors.ink,
-            )
+            Column(
+                Modifier.fillMaxWidth().padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (bitmap != null) {
+                    Image(bitmap = bitmap, contentDescription = app.label, modifier = Modifier.size(72.dp))
+                } else {
+                    Box(Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x22FFFFFF)))
+                }
+                Text(
+                    app.label,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    color = LobbyColors.ink,
+                    style = TextStyle(shadow = Shadow(Color(0x66000000), blurRadius = 6f)),
+                )
+            }
         }
     }
 }

@@ -1316,7 +1316,7 @@ private class DownscaleBlur(private val factor: Int = 20) : Transformation {
  * box) and the gradient no longer brightens again at the bottom. Shared by the dock apps and, in Glass mode, the rail.
  */
 @Composable
-private fun BoxScope.GlassSelector(shape: Shape) {
+internal fun BoxScope.GlassSelector(shape: Shape) {
     Box(
         Modifier.matchParentSize()
             .clip(shape)
@@ -1332,7 +1332,7 @@ private fun BoxScope.GlassSelector(shape: Shape) {
  * reads as a plain solid fill, clearly different from the Glass selector's lit sheen.
  */
 @Composable
-private fun BoxScope.SubtleSelector(shape: Shape) {
+internal fun BoxScope.SubtleSelector(shape: Shape) {
     Box(
         Modifier.matchParentSize()
             .clip(shape)
@@ -1344,7 +1344,7 @@ private fun BoxScope.SubtleSelector(shape: Shape) {
  *  half and a crisp top-edge highlight fading to a darker lower edge — so it reads as a raised 3D surface (like the
  *  Glass selector in dark mode) rather than a flat fill, and stands out against the light app bar and rows. */
 @Composable
-private fun BoxScope.LightSelector(shape: Shape) {
+internal fun BoxScope.LightSelector(shape: Shape) {
     Box(
         Modifier.matchParentSize()
             .clip(shape)
