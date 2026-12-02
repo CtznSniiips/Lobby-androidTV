@@ -17,7 +17,8 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 - New Settings → Focus option "Dim behind app bar" (off by default): when on, the rest of the screen dims while focus is on the app bar, so the bar stands out.
 
 ### Fixed
-- On a Light background the app bar no longer shows a blocky frame: the bar fill is now opaque (a translucent bar let its own drop shadow show through near the edges, reading as a darker nested rectangle), the focus halo is skipped (a bounded halo reads as a frame on light), and the drop shadow is a hairline. Each Material keeps a distinct opaque tone. Focus on light is carried by the tile scale and selector; Dark/Photo backgrounds are unchanged.
+- On a Light background the app bar no longer shows a blocky nested rectangle: the bar fill is now opaque per Material (a translucent bar let its own drop shadow show through near the edges, reading as a darker inner frame), and the resting drop shadow is a hairline.
+- Focus is now clearly visible on a Light background: the focused-tile selector is a readable dark plate with a crisp edge (the Glass selector's white sheen washed out on the near-white bar), and the app-bar focus glow is drawn dark so it reads as a soft shadow-lift instead of being invisible. Dark/Photo backgrounds are unchanged.
 
 ## [v0.19.0] - 12/01/2026
 

@@ -1015,7 +1015,7 @@ private fun SettingsPreview(
                     // as if focused so the setting is visible here; hidden when the glow is off.
                     .drawBehind {
                         // Skip the halo on a light background (it reads as a blocky frame there), matching the real dock.
-                        if (homeState.appBarGlow && !light) drawDockGlow(7.dp.toPx(), 6.dp.toPx(), glowPeakAlpha(homeState.appBarGlowLevel))
+                        if (homeState.appBarGlow) drawDockGlow(7.dp.toPx(), 6.dp.toPx(), glowPeakAlpha(homeState.appBarGlowLevel), if (light) Color.Black else Color.White)
                     }
                     .clip(dockShape)
                     .background(barFill)
@@ -1030,7 +1030,7 @@ private fun SettingsPreview(
                     val focused = i == slots / 2
                     val tilePlate = when {
                         focused && photo -> Modifier.background(Brush.verticalGradient(0f to Color(0x4DFFFFFF), 0.58f to Color(0x29FFFFFF), 1f to Color(0x38FFFFFF))).border(1.dp, Brush.verticalGradient(0f to Color(0x57FFFFFF), 0.2f to Color.Transparent), tileShape)
-                        focused && light -> Modifier.background(Color(0x121D1A16))
+                        focused && light -> Modifier.background(Color(0x401D1A16)).border(1.dp, Color(0x26000000), tileShape)
                         focused -> Modifier.background(Color(0x14F6F1E7)).border(1.dp, Brush.verticalGradient(0f to Color(0x1AFFFAF0), 0.25f to Color.Transparent), tileShape)
                         photo -> Modifier.background(Color(0x2EFFFFFF))
                         else -> Modifier

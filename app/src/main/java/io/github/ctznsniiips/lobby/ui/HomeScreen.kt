@@ -1330,13 +1330,15 @@ private fun BoxScope.SubtleSelector(shape: Shape) {
     )
 }
 
-/** The focus selector for a Light background: a faint dark plate (Samsung --plate for bg-light), with no edge. */
+/** The focus selector for a Light background: a clearly readable dark plate with a crisp edge, so the focused tile
+ *  stands out against the light (near-white) app bar and rows. */
 @Composable
 private fun BoxScope.LightSelector(shape: Shape) {
     Box(
         Modifier.matchParentSize()
             .clip(shape)
-            .background(Color(0x1E1D1A16)),
+            .background(Color(0x401D1A16))
+            .border(1.dp, Color(0x26000000), shape),
     )
 }
 
@@ -1454,15 +1456,15 @@ private fun AppDock(
             // tile row scrolls horizontally, bringing an off-screen focused tile into view automatically.
             .widthIn(max = DOCK_MAX_WIDTH)
             .onFocusChanged { dockFocused = it.hasFocus }
-            // Keep the drop shadow slight on a light background: a 6dp black elevation shadow there reads as a grey
-            // halo-ring (a nested box) around the bar. Dark/photo keep the deeper shadow.
+            // Keep the resting drop shadow slight on a light background (a 6dp black shadow there reads as a grey ring
+            // around the bar). Dark/photo keep the deeper shadow.
             .shadow(if (glass) 16.dp else if (light) 1.dp else 6.dp, shape, clip = false)
-            // Focus glow: a hand-drawn white halo (see drawDockGlow), fading in when focus enters. Dark/photo only — on
-            // a light background any bounded halo reads as a blocky frame around the near-white bar, so it's skipped
-            // there and focus is carried by the tile scale and selector plate instead. Off when the setting is off.
+            // Focus glow: a hand-drawn halo (see drawDockGlow), fading in when focus enters. On a light background it's
+            // drawn dark (a white halo is invisible on the near-white bar) so it reads as a soft shadow-lift; now that
+            // the bar is opaque it no longer bleeds a frame inside the bar. Off when the setting is off.
             .drawBehind {
-                if (glowEnabled && !light && glowAlpha > 0.01f) {
-                    drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel))
+                if (glowEnabled && glowAlpha > 0.01f) {
+                    drawDockGlow(16.dp.toPx(), 14.dp.toPx(), glowAlpha * glowPeakAlpha(glowLevel), if (light) Color.Black else Color.White)
                 }
             }
             .clip(shape)
@@ -1600,10 +1602,11 @@ private fun AppDock(
                 ) {
                     if (tileFocused && !moving) {
                         // Follow the Focus style setting (Settings → Focus → Type), same as the rail: Glass uses the
-                        // frosted plate; Type uses a solid plate that adapts to a light or dark background.
+                        // frosted plate; Type uses a solid plate. On a light background both use the dark LightSelector
+                        // — the Glass selector's white sheen is invisible on the near-white bar.
                         when {
-                            LobbyColors.focusStyle == "glass" -> GlassSelector(tileShape)
                             light -> LightSelector(tileShape)
+                            LobbyColors.focusStyle == "glass" -> GlassSelector(tileShape)
                             else -> SubtleSelector(tileShape)
                         }
                     }
@@ -1744,8 +1747,8 @@ private fun AppList(
                 ) {
                     if (tileFocused && !moving) {
                         when {
-                            glass -> GlassSelector(rowShape)
                             light -> LightSelector(rowShape)
+                            glass -> GlassSelector(rowShape)
                             else -> SubtleSelector(rowShape)
                         }
                     }
