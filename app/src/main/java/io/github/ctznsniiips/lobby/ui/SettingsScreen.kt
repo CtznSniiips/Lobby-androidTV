@@ -993,8 +993,16 @@ private fun SettingsPreview(
             }
             val barFill = when {
                 photo -> dockVeil
-                light -> Color(0xB3FFFFFF)
-                else -> Color(0xCC1E2128)
+                light -> when (LobbyColors.material) {
+                    "frost" -> Color(0xE6FFFFFF)
+                    "tint" -> Color(0xA6E6ECF4)
+                    else -> Color(0xCCFFFFFF)
+                }
+                else -> when (LobbyColors.material) {
+                    "frost" -> Color(0xDB2E3340)
+                    "tint" -> Color(0xCC1B2531)
+                    else -> Color(0xD3222731)
+                }
             }
             val topLine = if (light) Color(0x1F1C1A17) else Color(0x33FFFFFF)
             val tileW = 30.dp

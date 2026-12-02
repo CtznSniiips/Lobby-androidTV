@@ -516,7 +516,7 @@ fun HomeScreen(
                         dockFocused = it.hasFocus
                         if (it.hasFocus) browsed = null
                     },
-            ) { AppDock(state.apps, onApp, dockFocus, glass = true, photoBg = state.bgMode == "photo", wallpaperUri = wallpaper.fullUri, material = state.material, rootSize = rootSize, appDisplay = state.appDisplay, glowEnabled = state.appBarGlow, glowLevel = state.appBarGlowLevel, onMove = onMoveApp) }
+            ) { AppDock(state.apps, onApp, dockFocus, glass = state.bgMode == "photo", wallpaperUri = wallpaper.fullUri, material = state.material, rootSize = rootSize, appDisplay = state.appDisplay, glowEnabled = state.appBarGlow, glowLevel = state.appBarGlowLevel, onMove = onMoveApp) }
         }
 
         MessageToast(state.message, onMessageShown, Modifier.align(Alignment.BottomCenter))
@@ -1368,9 +1368,6 @@ private fun AppDock(
     onApp: (DockApp) -> Unit,
     firstFocus: FocusRequester,
     glass: Boolean,
-    // Over a Photo background the glass frosts the wallpaper; otherwise it frosts the flat background colour, so the
-    // Material still reads (lighter for Frost, deeper for Clear tint) on Dark/Light backgrounds.
-    photoBg: Boolean,
     wallpaperUri: String,
     material: String,
     rootSize: IntSize,
@@ -1403,14 +1400,23 @@ private fun AppDock(
         else -> 24.dp
     }
     // The sharp wallpaper copy whose aligned slice is drawn behind the dock for the true "window" look.
-    val blurredBmp = if (glass && photoBg) rememberBlurredWallpaper(wallpaperUri) else null
+    val blurredBmp = if (glass) rememberBlurredWallpaper(wallpaperUri) else null
     var panelPos by remember { mutableStateOf(Offset.Zero) }
     // Samsung tokens: a near-weightless bar whose only edge is a soft top hairline (no prominent outer border or
-    // shadow). The fill follows the tone — dark bluish glass, a light translucent white on a Light background.
+    // shadow). Over a Photo the glass (above) provides the fill; on a flat Dark/Light background the plate's tone
+    // follows the Material so the setting still reads — every variant stays clearly distinct from the background.
     val barFill = when {
         glass -> Color.Transparent
-        light -> Color(0xB3FFFFFF)
-        else -> Color(0xCC1E2128)
+        light -> when (material) {
+            "frost" -> Color(0xE6FFFFFF)
+            "tint" -> Color(0xA6E6ECF4)
+            else -> Color(0xCCFFFFFF)
+        }
+        else -> when (material) {
+            "frost" -> Color(0xDB2E3340)
+            "tint" -> Color(0xCC1B2531)
+            else -> Color(0xD3222731)
+        }
     }
     val topLine = if (light) Color(0x1F1C1A17) else Color(0x3DFFFFFF)
     val faintRim = if (light) Color(0x0A1C1A17) else Color(0x0AFFFFFF)
@@ -1455,7 +1461,7 @@ private fun AppDock(
             .clip(shape)
             // Mostly a top-lit hairline, fading to almost nothing around the sides — not a full bright rim.
             .border(1.dp, Brush.verticalGradient(0f to topLine, 0.12f to faintRim), shape)
-            .then(if (glass && photoBg) Modifier.onGloballyPositioned { panelPos = it.positionInWindow() } else Modifier),
+            .then(if (glass) Modifier.onGloballyPositioned { panelPos = it.positionInWindow() } else Modifier),
     ) {
         // Backdrop layer. Over a photo it's the frosted-glass window; otherwise a subtle toned plate.
         if (!glass) {
@@ -1463,11 +1469,7 @@ private fun AppDock(
         }
         if (glass) {
             Box(Modifier.matchParentSize().clip(shape)) {
-                if (!photoBg) {
-                    // No wallpaper to frost: fill with the flat background colour so the Material veil below reads as a
-                    // translucent glass plate (lighter for Frost, deeper for Clear tint).
-                    Box(Modifier.matchParentSize().background(LobbyColors.background))
-                } else if (blurredBmp != null && rootSize.width > 0) {
+                if (blurredBmp != null && rootSize.width > 0) {
                     // Draw the exact slice of the wallpaper that sits behind the dock, replicating the background's
                     // ContentScale.Crop, then apply a clean Gaussian blur — a true window onto the frosted wallpaper.
                     // Clear tint uses a 0dp radius (no blur): the wallpaper shows through sharp.

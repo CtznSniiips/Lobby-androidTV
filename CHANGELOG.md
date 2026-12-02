@@ -11,7 +11,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 - In the Watch layout, the hero's text block dims while focus is on the left rail (matching the Samsung version), so attention follows the rail. The logo and backdrop stay at full strength.
 - On the hero's play button, Left now always moves focus to the left rail, and Right cycles forward through the featured titles (wrapping), so Right alone walks the whole carousel.
 
-- The Focus → Material setting (Soft / Frost / Clear tint) now applies on every background, not just Photo — it tunes the app bar's glass look over Dark and Light backgrounds too. The Material options are always shown in Settings.
+- The Focus → Material setting (Soft / Frost / Clear tint) now applies on every background, not just Photo — on Dark and Light backgrounds it tunes the app bar's plate tone (each variant kept clearly distinct from the background), and the live preview reflects it. The Material options are always shown in Settings.
 
 ### Added
 - New Settings → Focus option "Dim behind app bar" (off by default): when on, the rest of the screen dims while focus is on the app bar, so the bar stands out.
