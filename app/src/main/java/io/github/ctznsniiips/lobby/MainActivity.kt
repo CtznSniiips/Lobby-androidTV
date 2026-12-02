@@ -280,6 +280,9 @@ class MainActivity : ComponentActivity() {
         if (viewModel.state.value.paired != null) viewModel.refreshHome()
         // The user may have changed the home app in Android's settings while Lobby was in the background.
         viewModel.refreshHomeStatus()
+        // Lobby (the launcher) stays resident, so the launch-time check rarely re-runs; re-check on resume, throttled
+        // to once every 24h, so the update banner surfaces on its own.
+        viewModel.maybeCheckForUpdates()
     }
 
     // Every key press counts as activity, which restarts the idle countdown for the screen saver.
