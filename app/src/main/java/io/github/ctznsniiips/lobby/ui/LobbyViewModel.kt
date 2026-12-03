@@ -208,7 +208,7 @@ class LobbyViewModel(app: Application) : AndroidViewModel(app) {
         // No server yet (first launch, or after a disconnect): still load the device's apps/inputs so the dock view
         // is usable right away instead of a blank connect screen.
         if (restored == null) _state.update { withDevices(it) }
-        if (store.checkForUpdates()) checkForUpdatesNow()
+        maybeCheckForUpdates()
     }
 
     /** Open the pairing screen over the dock (from the first-launch connect banner or the rail). */
@@ -1035,11 +1035,24 @@ class LobbyViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Asks GitHub for the latest release and flags whether it's newer than the installed build. */
+    /**
+     * Auto-check, throttled to once per 24h — called at launch and on each resume. Honors the "Check for updates"
+     * setting. The manual check and the setting toggle call [checkForUpdatesNow] directly and bypass the throttle.
+     */
+    fun maybeCheckForUpdates() {
+        if (!store.checkForUpdates()) return
+        if (System.currentTimeMillis() - store.lastUpdateCheck() < UPDATE_CHECK_INTERVAL_MS) return
+        checkForUpdatesNow()
+    }
+
     fun checkForUpdatesNow() {
         if (_state.value.checkingUpdate) return
         _state.update { it.copy(checkingUpdate = true) }
         viewModelScope.launch {
             val rel = UpdateChecker.latest()
+            // Only stamp a successful fetch, so a failed check (offline) retries on the next resume rather than
+            // suppressing the auto-check for a full day.
+            if (rel != null) store.setLastUpdateCheck(System.currentTimeMillis())
             _state.update {
                 if (rel == null) it.copy(checkingUpdate = false)
                 else it.copy(
@@ -1345,5 +1358,6 @@ class LobbyViewModel(app: Application) : AndroidViewModel(app) {
         const val SEARCH_DEBOUNCE_MS = 500L
         const val SETTINGS_SAVE_MS = 600L
         const val TEAM_GUIDE_DAYS = 7
+        const val UPDATE_CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000 // auto update-check throttle
     }
 }

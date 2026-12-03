@@ -58,6 +58,12 @@ class SessionStore(context: Context) {
     }
 
     /** The release version whose home-screen banner the user has hidden; a newer version shows the banner again. */
+    fun lastUpdateCheck(): Long = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
+
+    fun setLastUpdateCheck(ts: Long) {
+        prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, ts).apply()
+    }
+
     fun dismissedUpdateVersion(): String? = prefs.getString(KEY_DISMISSED_UPDATE, null)
 
     fun setDismissedUpdateVersion(version: String) {
@@ -183,6 +189,7 @@ class SessionStore(context: Context) {
         const val KEY_CHECK_UPDATES = "checkForUpdates"
         const val KEY_SHOW_UPDATE_NOTICE = "showUpdateNotice"
         const val KEY_DISMISSED_UPDATE = "dismissedUpdateVersion"
+        const val KEY_LAST_UPDATE_CHECK = "lastUpdateCheck"
         const val KEY_HOME_PROMPT_DISMISSED = "homePromptDismissed"
         const val KEY_HIDDEN_APPS = "hiddenApps"
         const val KEY_HIDDEN_INPUTS = "hiddenInputs"
