@@ -347,6 +347,9 @@ fun HomeScreen(
                         index = featuredIndex,
                         onItem = onItem,
                         dim = railFocused,
+                        // The seasonal row carries the active season's name as its title (e.g. "Halloween"); reuse it
+                        // so a seasonal hero pick names the season instead of a generic "Seasonal".
+                        seasonLabel = home?.rows?.firstOrNull { it.id == "seerr-seasonal" }?.title,
                         searchFocus = searchFocus,
                         heroFocus = heroFocus,
                         onCycle = { delta ->
@@ -562,6 +565,7 @@ private fun Hero(
     index: Int,
     onItem: (HomeItem) -> Unit,
     dim: Boolean = false,
+    seasonLabel: String? = null,
     searchFocus: FocusRequester,
     heroFocus: FocusRequester,
     onCycle: (delta: Int) -> Boolean,
@@ -630,7 +634,7 @@ private fun Hero(
                         onCycle = onCycle,
                         onClick = { onItem(item) },
                     )
-                    val details = heroDetails(item)
+                    val details = heroDetails(item, seasonLabel)
                     if (details.isNotBlank()) {
                         Text(details, fontSize = 12.sp, color = LobbyColors.mute, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -710,14 +714,17 @@ private fun heroVerb(item: HomeItem): String = when {
     else -> "Play"
 }
 
-/** The detail line beside the hero button: why it's featured, plus its metadata (year · runtime · genres). */
-private fun heroDetails(item: HomeItem): String {
+/** The detail line beside the hero button: why it's featured, plus its metadata (year · runtime · genres). For a
+ *  seasonal pick, [seasonLabel] is the active season's name (e.g. "Halloween") so the hero names the season; it falls
+ *  back to a generic "Seasonal" when the season name isn't available (e.g. the row is hidden on this TV). */
+private fun heroDetails(item: HomeItem, seasonLabel: String? = null): String {
     val reason = when (item.featureReason) {
         "game" -> "Your team"
         "resume" -> "Continue watching"
         "nextup" -> "Up next"
         "new" -> "New in your library"
         "trending" -> "Trending"
+        "seasonal" -> seasonLabel?.takeIf { it.isNotBlank() } ?: "Seasonal"
         else -> null
     }
     return listOfNotNull(reason, item.meta?.takeIf { it.isNotBlank() }).joinToString("  ·  ")
