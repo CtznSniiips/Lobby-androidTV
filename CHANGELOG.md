@@ -5,6 +5,11 @@ All notable changes to Lobby for Android TV are recorded here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.22.0] - 12/14/2026
+
+### Added
+- Support for the plugin's Seasonal row: it renders like the other Seerr rows, titled with the active season (e.g. "Halloween"), in the server-defined position. When a seasonal title is featured in the hero, the detail line now names the season (falling back to "Seasonal" when the row is hidden on this TV).
+
 ## [v0.21.0] - 12/02/2026
 
 ### Changed
@@ -186,6 +191,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 - Fixed signing key via a GitHub Actions secret, so new builds install over older ones without uninstalling.
 
 [Unreleased]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.12.0...HEAD
+[v0.22.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.21.0...v0.22.0
 [v0.21.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.20.0...v0.21.0
 [v0.20.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.19.0...v0.20.0
 [v0.19.0]: https://github.com/CtznSniiips/Lobby-androidTV/compare/v0.18.0...v0.19.0
